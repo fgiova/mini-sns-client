@@ -17,7 +17,16 @@ import type {
 	SNSActions,
 } from "./schemas";
 
-export class MiniSNSClient {
+export interface SNSClientLike {
+	publishMessage(payload: PublishMessage): Promise<PublishResponse>;
+	publishMessageBatch(
+		payload: PublishBatchMessage,
+	): Promise<PublishBatchResponse>;
+	// biome-ignore lint/suspicious/noConfusingVoidType: mirrors the Promise.all result of MiniSNSClient.destroy
+	destroy(signer?: boolean): Promise<[void, boolean | void]>;
+}
+
+export class MiniSNSClient implements SNSClientLike {
 	private readonly topicSettings: {
 		region: string;
 		host: string;

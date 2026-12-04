@@ -143,30 +143,6 @@ test("MiniSNSClient Integration", async (t) => {
 			region: "eu-central-1",
 		});
 
-		// Drain any messages left by previous tests
-		let drained = true;
-		while (drained) {
-			const old = await sqs.send(
-				new ReceiveMessageCommand({
-					QueueUrl: process.env.SQS_QUEUE_URL,
-					WaitTimeSeconds: 0,
-					MaxNumberOfMessages: 10,
-				}),
-			);
-			if (!old.Messages || old.Messages.length === 0) {
-				drained = false;
-			} else {
-				for (const msg of old.Messages) {
-					await sqs.send(
-						new DeleteMessageCommand({
-							QueueUrl: process.env.SQS_QUEUE_URL,
-							ReceiptHandle: msg.ReceiptHandle,
-						}),
-					);
-				}
-			}
-		}
-
 		const uniqueBody = `delivery-test-${randomUUID()}`;
 		const message = {
 			Message: uniqueBody,
@@ -175,34 +151,29 @@ test("MiniSNSClient Integration", async (t) => {
 		const publishResult = await client.publishMessage(message);
 		t.type(publishResult.MessageId, "string");
 
-		const receiveResult = await sqs.send(
-			new ReceiveMessageCommand({
-				QueueUrl: process.env.SQS_QUEUE_URL,
-				WaitTimeSeconds: 5,
-				MaxNumberOfMessages: 1,
-			}),
-		);
-
-		t.ok(receiveResult.Messages, "should receive messages");
-		t.equal(
-			receiveResult.Messages?.length,
-			1,
-			"should receive exactly one message",
-		);
-		t.equal(
-			receiveResult.Messages?.[0].Body,
-			uniqueBody,
-			"message body should match",
-		);
-
-		if (receiveResult.Messages?.[0].ReceiptHandle) {
-			await sqs.send(
-				new DeleteMessageCommand({
+		// Earlier publishes in this file may still be in flight: delete everything
+		// read and stop at our own body.
+		let received: string | undefined;
+		const deadline = Date.now() + 10_000;
+		while (received !== uniqueBody && Date.now() < deadline) {
+			const { Messages = [] } = await sqs.send(
+				new ReceiveMessageCommand({
 					QueueUrl: process.env.SQS_QUEUE_URL,
-					ReceiptHandle: receiveResult.Messages[0].ReceiptHandle,
+					WaitTimeSeconds: 2,
+					MaxNumberOfMessages: 10,
 				}),
 			);
+			for (const msg of Messages) {
+				await sqs.send(
+					new DeleteMessageCommand({
+						QueueUrl: process.env.SQS_QUEUE_URL,
+						ReceiptHandle: msg.ReceiptHandle,
+					}),
+				);
+				if (msg.Body === uniqueBody) received = msg.Body;
+			}
 		}
+		t.equal(received, uniqueBody, "message body should match");
 
 		sqs.destroy();
 	});
