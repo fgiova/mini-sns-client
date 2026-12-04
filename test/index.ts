@@ -7,7 +7,7 @@ import {
 	type PublishBatchMessage,
 	type PublishBatchRequestEntry,
 	type PublishMessage,
-} from "../src";
+} from "../src/index.ts";
 
 process.env.AWS_ACCESS_KEY_ID = "foo";
 process.env.AWS_SECRET_ACCESS_KEY = "bar";

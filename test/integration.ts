@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import "./helpers/localtest";
+import "./helpers/localtest.ts";
 import {
 	DeleteMessageCommand,
 	ReceiveMessageCommand,
@@ -11,7 +11,7 @@ import {
 	type PublishBatchMessage,
 	type PublishBatchRequestEntry,
 	type PublishMessage,
-} from "../src";
+} from "../src/index.ts";
 
 const topicARN = "arn:aws:sns:eu-central-1:000000000000:test";
 

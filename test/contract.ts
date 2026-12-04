@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import "./helpers/localtest";
+import "./helpers/localtest.ts";
 import {
 	CreateTopicCommand,
 	SNSClient,
@@ -13,8 +13,8 @@ import {
 	SQSClient,
 } from "@aws-sdk/client-sqs";
 import { type Test, test } from "tap";
-import { MiniSNSClient, type SNSClientLike } from "../src";
-import { FakeSNSClient } from "../src/testing";
+import { MiniSNSClient, type SNSClientLike } from "../src/index.ts";
+import { FakeSNSClient } from "../src/testing.ts";
 
 const topicArn = "arn:aws:sns:eu-central-1:000000000000:test";
 const queueArn = "arn:aws:sqs:eu-central-1:000000000000:test-queue";

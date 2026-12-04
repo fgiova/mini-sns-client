@@ -1,7 +1,7 @@
 import { AssertionError } from "node:assert";
 import { test } from "tap";
-import type { PublishBatchRequestEntry, PublishMessage } from "../src";
-import { FakeSNSClient, type SQSSendTarget } from "../src/testing";
+import type { PublishBatchRequestEntry, PublishMessage } from "../src/index.ts";
+import { FakeSNSClient, type SQSSendTarget } from "../src/testing.ts";
 
 const topic = "arn:aws:sns:eu-central-1:000000000000:test";
 const fifoTopic = "arn:aws:sns:eu-central-1:000000000000:test.fifo";

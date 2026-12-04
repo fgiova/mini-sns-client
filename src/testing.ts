@@ -8,7 +8,7 @@ import type {
 	PublishMessage,
 	PublishResponse,
 	SNSClientLike,
-} from "./index";
+} from "./index.ts";
 
 export interface SQSSendTarget {
 	sendMessage(
