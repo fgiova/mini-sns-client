@@ -1,3 +1,10 @@
+## [2.2.1](https://github.com/fgiova/mini-sns-client/compare/2.2.0...2.2.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps:** bump @fgiova/aws-signature to ^5.0.2 and migrate to TypeScript 7 ([af4f394](https://github.com/fgiova/mini-sns-client/commit/af4f3949f8fe6e7b90d345bdb804058b66eb6934))
+
 # [2.2.0](https://github.com/fgiova/mini-sns-client/compare/2.1.0...2.2.0) (2026-12-04)
 
 
