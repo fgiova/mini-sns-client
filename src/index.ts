@@ -15,7 +15,7 @@ import type {
 	PublishMessage,
 	PublishResponse,
 	SNSActions,
-} from "./schemas";
+} from "./schemas.ts";
 
 export interface SNSClientLike {
 	publishMessage(payload: PublishMessage): Promise<PublishResponse>;
@@ -293,4 +293,4 @@ export class MiniSNSClient implements SNSClientLike {
 		return responses;
 	}
 }
-export type * from "./schemas";
+export type * from "./schemas.ts";

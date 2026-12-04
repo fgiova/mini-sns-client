@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { test } from "tap";
 import { MockAgent, setGlobalDispatcher } from "undici";
-import { MiniSNSClient } from "../src";
+import { MiniSNSClient } from "../src/index.ts";
 
 process.env.AWS_ACCESS_KEY_ID = "foo";
 process.env.AWS_SECRET_ACCESS_KEY = "bar";

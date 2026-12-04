@@ -1,20 +1,21 @@
-const {
-	SNSClient,
+import {
 	CreateTopicCommand,
-	SubscribeCommand,
 	SetSubscriptionAttributesCommand,
-} = require("@aws-sdk/client-sns");
-const {
-	SQSClient,
+	SNSClient,
+	SubscribeCommand,
+} from "@aws-sdk/client-sns";
+import {
 	CreateQueueCommand,
 	GetQueueAttributesCommand,
-} = require("@aws-sdk/client-sqs");
-const { GenericContainer, Wait } = require("testcontainers");
+	SQSClient,
+} from "@aws-sdk/client-sqs";
+import { GenericContainer, Wait } from "testcontainers";
 
 const startLocalStack = async () => {
 	const localStack = await new GenericContainer("localstack/localstack:4")
 		.withLabels({
-			"org.testcontainers.reaper-session-id": process.env.REAPER_SESSION_ID,
+			"org.testcontainers.reaper-session-id":
+				process.env.REAPER_SESSION_ID ?? "",
 		})
 		.withExposedPorts(4566)
 		.withEnvironment({
@@ -38,7 +39,7 @@ const startLocalStack = async () => {
 	};
 };
 
-const bootstrap = async (host, port) => {
+const bootstrap = async (host: string, port: number) => {
 	const endpoint = `http://${host}:${port}`;
 
 	console.log("Bootstrap SNS");
@@ -69,7 +70,7 @@ const bootstrap = async (host, port) => {
 			AttributeNames: ["QueueArn"],
 		}),
 	);
-	const queueArn = Attributes.QueueArn;
+	const queueArn = Attributes?.QueueArn;
 
 	console.log("Subscribe SQS to SNS");
 	const { SubscriptionArn } = await sns.send(
@@ -91,7 +92,4 @@ const bootstrap = async (host, port) => {
 	return { topicArn, queueUrl };
 };
 
-module.exports = {
-	startLocalStack,
-	bootstrap,
-};
+export { bootstrap, startLocalStack };
