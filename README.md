@@ -76,5 +76,62 @@ MiniSNSClient.destroy(signer?: boolean): Promise<[void, boolean | void]> // sign
 All types are defined in [schemas.ts](./src/schemas.ts) and are derived from the [AWS SNS API](https://docs.aws.amazon.com/sns/latest/api/API_Operations.html)
 The main difference is that batch operations are not limited to 10 items, but accept any number of items and provide for running the batches needed to exhaust the total number of items.
 
+## Testing
+
+`FakeSNSClient` is an in-memory fake for your own tests: no HTTP calls, no request signing, no undici. It works from both ESM and CJS.
+
+```typescript
+import { FakeSNSClient } from "@fgiova/mini-sns-client/testing";
+import type { SNSClientLike } from "@fgiova/mini-sns-client";
+
+// type your dependency as SNSClientLike, so the fake can replace MiniSNSClient
+class Notifier {
+	constructor(private readonly sns: SNSClientLike) {}
+	async notify(text: string) {
+		await this.sns.publishMessage({ TopicArn: topic, Message: text });
+	}
+}
+
+const topic = "arn:aws:sns:eu-central-1:000000000000:test";
+const sns = new FakeSNSClient();
+await new Notifier(sns).notify("hello");
+
+sns.assertPublished(topic, (m) => m.Message === "hello");
+sns.assertPublishedTimes(topic, 1);
+sns.assertNothingPublished("arn:aws:sns:eu-central-1:000000000000:other");
+sns.published(topic); // recorded PublishMessage[]
+```
+
+Assertions throw a `node:assert` `AssertionError`, so they work with any test runner.
+Any topic is accepted (there is no "topic not found" error).
+
+### Simulating failures
+
+```typescript
+// the next publishMessage call rejects (one queued error per call, per method)
+sns.failNext("publishMessage", new Error("boom"));
+
+// entries of the next publishMessageBatch matching the predicate go to `Failed`
+sns.failNextEntries((m) => m.Message === "bad", {
+	Code: "InternalError", Message: "oops", SenderFault: false,
+});
+```
+
+### Delivering to queues
+
+`subscribe(topicArn, target, queueArn, { rawMessageDelivery? })` forwards every published message to `target.sendMessage(queueArn, { MessageBody, MessageAttributes?, MessageGroupId?, MessageDeduplicationId? })`.
+The target can be a [mini-sqs-client](https://github.com/fgiova/mini-sqs-client) instance or its fake.
+
+```typescript
+const queueArn = "arn:aws:sqs:eu-central-1:000000000000:queue";
+// sqs: a MiniSQSClient, a FakeSQSClient or any object with sendMessage()
+sns.subscribe(topic, sqs, queueArn);
+sns.subscribe(topic, sqs, queueArn, { rawMessageDelivery: true });
+```
+
+- Default: `MessageBody` is the SNS JSON envelope (`Type`, `MessageId`, `TopicArn`, `Subject`, `Message`, `Timestamp`, `MessageAttributes` as `{ name: { Type, Value } }`).
+- With `rawMessageDelivery`: `MessageBody` is the message itself.
+- Topics ending in `.fifo` get a `SequenceNumber`; `MessageGroupId` and `MessageDeduplicationId` are forwarded. Deduplication is not emulated.
+
 ## License
 Licensed under [MIT](./LICENSE).
