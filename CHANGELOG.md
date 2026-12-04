@@ -1,3 +1,10 @@
+# [2.2.0](https://github.com/fgiova/mini-sns-client/compare/2.1.0...2.2.0) (2026-12-04)
+
+
+### Features
+
+* add in-memory FakeSNSClient under the /testing subpath ([91d4bd3](https://github.com/fgiova/mini-sns-client/commit/91d4bd3b410c0f7177ae64dbd8be2e8d00d71666))
+
 # [2.1.0](https://github.com/fgiova/mini-sns-client/compare/2.0.0...2.1.0) (2026-05-08)
 
 
